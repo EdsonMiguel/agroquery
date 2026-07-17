@@ -1,32 +1,36 @@
-import { useEffect, useState } from "react";
-
-import {
-  buscarProdutosFormulados,
-  type ProdutoFormulado,
-} from "./service/produto-formulado";
+import { useCulturas } from "./service/cultura";
 
 export default function App() {
-  const [culturas, setCulturas] = useState<ProdutoFormulado[]>([]);
+  const {
+    data: culturas = [],
+    error,
+    isError,
+    isFetching,
+    isPending,
+    refetch,
+  } = useCulturas();
 
-  useEffect(() => {
-    let estaMontado = true;
+  if (isPending) {
+    return <p>Carregando culturas...</p>;
+  }
 
-    buscarProdutosFormulados().then((dados) => {
-      if (estaMontado) {
-        setCulturas(dados);
-      }
-    });
-
-    return () => {
-      estaMontado = false;
-    };
-  }, []);
+  if (isError) {
+    return <p>Erro ao carregar culturas: {error.message}</p>;
+  }
 
   return (
     <div>
+      <button
+        disabled={isFetching}
+        onClick={() => void refetch()}
+        type="button"
+      >
+        {isFetching ? "Atualizando..." : "Atualizar culturas"}
+      </button>
+
       <ul>
         {culturas.map((cultura) => (
-          <li key={cultura.numero_registro}>{cultura.numero_registro}</li>
+          <li key={cultura.nome}>{cultura.nome}</li>
         ))}
       </ul>
     </div>
