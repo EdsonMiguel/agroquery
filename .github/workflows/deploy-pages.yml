@@ -1,0 +1,69 @@
+name: Publicar no GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validar e construir
+    runs-on: ubuntu-latest
+    env:
+      VITE_AGROQUERY_API_URL: ${{ vars.VITE_AGROQUERY_API_URL }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v6
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Validar URL do backend
+        shell: bash
+        run: |
+          if [[ ! "$VITE_AGROQUERY_API_URL" =~ ^https:// ]]; then
+            echo "Configure VITE_AGROQUERY_API_URL como variável HTTPS do repositório."
+            exit 1
+          fi
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Verificar código
+        run: npm run lint
+
+      - name: Construir aplicação
+        run: npm run build
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Enviar artefato
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Publicar
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar no GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,4 +1,8 @@
 import { api } from "../../api/axios";
+import {
+  criarPaginacao,
+  type ResultadoPaginado,
+} from "../paginacao";
 import type {
   FiltrosBuscaProdutosFormulados,
   ProdutoFormulado,
@@ -6,10 +10,13 @@ import type {
 
 export async function buscarProdutosFormulados(
   filtros: FiltrosBuscaProdutosFormulados = {},
-): Promise<ProdutoFormulado[]> {
-  const { data } = await api.get<ProdutoFormulado[]>(
+): Promise<ResultadoPaginado<ProdutoFormulado>> {
+  const { data, headers } = await api.get<ProdutoFormulado[]>(
     "/search/produtos-formulados",
     { params: filtros },
   );
-  return data;
+  return {
+    itens: data,
+    paginacao: criarPaginacao(filtros.page ?? 1, (nome) => headers[nome]),
+  };
 }
