@@ -16,6 +16,16 @@ npm run dev
 O bearer é mantido somente em memória e renovado depois de uma resposta `401`.
 O arquivo `.env` está ignorado pelo Git e não deve ser versionado.
 
+Para testar o servidor de desenvolvimento por um túnel ngrok, configure no
+`.env` apenas o hostname recebido, sem `https://`:
+
+```env
+VITE_DEV_ALLOWED_HOST=seu-subdominio.ngrok-free.app
+```
+
+Reinicie `npm run dev` depois de alterar o hostname. Essa permissão é aplicada
+somente pelo servidor de desenvolvimento e não interfere no GitHub Pages.
+
 ## Publicação segura no GitHub Pages
 
 GitHub Pages hospeda apenas arquivos estáticos. Usuário, senha, consumer key e
